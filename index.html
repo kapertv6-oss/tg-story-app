@@ -1,0 +1,48 @@
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<div id="chat"></div>
+<input id="msg">
+<button onclick="send()">▶</button>
+<button onclick="clearChat()">🗑</button>
+
+<select id="chars"></select>
+
+<script>
+const tg = Telegram.WebApp;
+tg.expand();
+const uid = tg.initDataUnsafe.user.id;
+const API = "http://ТВОЙ_СЕРВЕР:8000";
+
+async function send() {
+  let t = msg.value;
+  msg.value = "";
+  add("you", t);
+
+  let r = await fetch(API+"/send", {
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body:JSON.stringify({user_id:uid, text:t})
+  });
+  let j = await r.json();
+  add("bot", j.reply);
+}
+
+function add(who, text){
+  chat.innerHTML += `<div><b>${who}:</b> ${text}</div>`;
+}
+
+async function clearChat(){
+  await fetch(API+"/clear?user_id="+uid, {method:"POST"});
+  chat.innerHTML="";
+}
+
+async function loadChars(){
+  let r = await fetch(API+"/characters");
+  let list = await r.json();
+  list.forEach(c=>{
+    chars.innerHTML += `<option>${c}</option>`;
+  });
+}
+loadChars();
+</script>
+
